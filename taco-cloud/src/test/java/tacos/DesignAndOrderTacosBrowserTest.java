@@ -8,14 +8,19 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.htmlunit.HtmlUnitDriver;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
-import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.web.servlet.client.RestTestClient;
+
+import tacos.data.UserRepository;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 public class DesignAndOrderTacosBrowserTest {
@@ -24,6 +29,12 @@ public class DesignAndOrderTacosBrowserTest {
 
   @LocalServerPort
   private int port;
+
+  @Autowired
+  private UserRepository userRepo;
+
+  @Autowired
+  private PasswordEncoder passwordEncoder;
 
   RestTestClient rest;
 
@@ -39,14 +50,27 @@ public class DesignAndOrderTacosBrowserTest {
     browser.quit();
   }
 
+  @BeforeEach
+  public void setupUser() {
+    if (userRepo.findByUsername("buzz") == null) {
+      userRepo.save(new User(
+          "buzz",
+          passwordEncoder.encode("infinity"),
+          "Buzz Lightyear", "123 Star Command", "Houston", "TX", "77001", "555-1234"
+      ));
+    }
+  }
+
   @Test
   public void testDesignATacoPage_HappyPath() throws Exception {
     browser.get(homePageUrl());
     clickDesignATaco();
+    loginIfNeeded();
     assertDesignPageElements();
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
     clickBuildAnotherTaco();
     buildAndSubmitATaco("Another Taco", "COTO", "CARN", "JACK", "LETC", "SRCR");
+    clickCheckout();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
   }
@@ -55,8 +79,10 @@ public class DesignAndOrderTacosBrowserTest {
   public void testDesignATacoPage_EmptyOrderInfo() throws Exception {
     browser.get(homePageUrl());
     clickDesignATaco();
+    loginIfNeeded();
     assertDesignPageElements();
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
+    clickCheckout();
     submitEmptyOrderForm();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
@@ -66,8 +92,10 @@ public class DesignAndOrderTacosBrowserTest {
   public void testDesignATacoPage_InvalidOrderInfo() throws Exception {
     browser.get(homePageUrl());
     clickDesignATaco();
+    loginIfNeeded();
     assertDesignPageElements();
     buildAndSubmitATaco("Basic Taco", "FLTO", "GRBF", "CHED", "TMTO", "SLSA");
+    clickCheckout();
     submitInvalidOrderForm();
     fillInAndSubmitOrderForm();
     assertThat(browser.getCurrentUrl()).isEqualTo(homePageUrl());
@@ -76,6 +104,14 @@ public class DesignAndOrderTacosBrowserTest {
   //
   // Browser test action methods
   //
+  private void loginIfNeeded() {
+    if (browser.getCurrentUrl().endsWith("/login")) {
+      fillField("input[name='username']", "buzz");
+      fillField("input[name='password']", "infinity");
+      browser.findElement(By.cssSelector("form")).submit();
+    }
+  }
+
   private void buildAndSubmitATaco(String name, String... ingredients) {
     assertDesignPageElements();
 
@@ -83,7 +119,7 @@ public class DesignAndOrderTacosBrowserTest {
       browser.findElement(By.cssSelector("input[value='" + ingredient + "']")).click();
     }
     browser.findElement(By.cssSelector("input#name")).sendKeys(name);
-    browser.findElement(By.cssSelector("form")).submit();
+    browser.findElement(By.cssSelector("form:not([action='/logout'])")).submit();
   }
 
   private void assertDesignPageElements() {
@@ -105,19 +141,19 @@ public class DesignAndOrderTacosBrowserTest {
     assertIngredient(proteinGroup, 1, "CARN", "Carnitas");
 
     WebElement cheeseGroup = browser.findElement(By.cssSelector("div.ingredient-group#cheeses"));
-    List<WebElement> cheeses = proteinGroup.findElements(By.tagName("div"));
+    List<WebElement> cheeses = cheeseGroup.findElements(By.tagName("div"));
     assertThat(cheeses.size()).isEqualTo(2);
     assertIngredient(cheeseGroup, 0, "CHED", "Cheddar");
     assertIngredient(cheeseGroup, 1, "JACK", "Monterrey Jack");
 
     WebElement veggieGroup = browser.findElement(By.cssSelector("div.ingredient-group#veggies"));
-    List<WebElement> veggies = proteinGroup.findElements(By.tagName("div"));
+    List<WebElement> veggies = veggieGroup.findElements(By.tagName("div"));
     assertThat(veggies.size()).isEqualTo(2);
     assertIngredient(veggieGroup, 0, "TMTO", "Diced Tomatoes");
     assertIngredient(veggieGroup, 1, "LETC", "Lettuce");
 
     WebElement sauceGroup = browser.findElement(By.cssSelector("div.ingredient-group#sauces"));
-    List<WebElement> sauces = proteinGroup.findElements(By.tagName("div"));
+    List<WebElement> sauces = sauceGroup.findElements(By.tagName("div"));
     assertThat(sauces.size()).isEqualTo(2);
     assertIngredient(sauceGroup, 0, "SLSA", "Salsa");
     assertIngredient(sauceGroup, 1, "SRCR", "Sour Cream");
@@ -127,9 +163,7 @@ public class DesignAndOrderTacosBrowserTest {
     assertThat(drinks.size()).isEqualTo(2);
     assertIngredient(drinkGroup, 0, "BLCN", "Cola");
     assertIngredient(drinkGroup, 1, "WATR", "Mineral Water");
-
   }
-
 
   private void fillInAndSubmitOrderForm() {
     assertThat(browser.getCurrentUrl()).startsWith(orderDetailsPageUrl());
@@ -141,12 +175,20 @@ public class DesignAndOrderTacosBrowserTest {
     fillField("input#ccNumber", "4111111111111111");
     fillField("input#ccExpiration", "10/24");
     fillField("input#ccCVV", "123");
-    browser.findElement(By.cssSelector("form")).submit();
+    browser.findElement(By.cssSelector("form:not([action='/logout'])")).submit();
   }
 
   private void submitEmptyOrderForm() {
     assertThat(browser.getCurrentUrl()).isEqualTo(currentOrderDetailsPageUrl());
-    browser.findElement(By.cssSelector("form")).submit();
+
+    // ฟอร์มถูก pre-fill จากข้อมูลผู้ใช้ ต้องล้างก่อนเพื่อทดสอบกรณีว่าง
+    clearField("input#deliveryName");
+    clearField("input#deliveryStreet");
+    clearField("input#deliveryCity");
+    clearField("input#deliveryState");
+    clearField("input#deliveryZip");
+
+    browser.findElement(By.cssSelector("form:not([action='/logout'])")).submit();
 
     assertThat(browser.getCurrentUrl()).isEqualTo(orderDetailsPageUrl());
 
@@ -183,7 +225,7 @@ public class DesignAndOrderTacosBrowserTest {
     fillField("input#ccNumber", "1234432112344322");
     fillField("input#ccExpiration", "14/91");
     fillField("input#ccCVV", "1234");
-    browser.findElement(By.cssSelector("form")).submit();
+    browser.findElement(By.cssSelector("form:not([action='/logout'])")).submit();
 
     assertThat(browser.getCurrentUrl()).isEqualTo(orderDetailsPageUrl());
 
@@ -201,6 +243,10 @@ public class DesignAndOrderTacosBrowserTest {
     WebElement field = browser.findElement(By.cssSelector(fieldName));
     field.clear();
     field.sendKeys(value);
+  }
+
+  private void clearField(String fieldName) {
+    browser.findElement(By.cssSelector(fieldName)).clear();
   }
 
   private void assertIngredient(WebElement ingredientGroup,
@@ -221,10 +267,14 @@ public class DesignAndOrderTacosBrowserTest {
   }
 
   private void clickBuildAnotherTaco() {
-    assertThat(browser.getCurrentUrl()).startsWith(orderDetailsPageUrl());
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
     browser.findElement(By.cssSelector("a[id='another']")).click();
   }
 
+  private void clickCheckout() {
+    assertThat(browser.getCurrentUrl()).isEqualTo(cartPageUrl());
+    browser.findElement(By.cssSelector("a[id='checkout']")).click();
+  }
 
   //
   // URL helper methods
@@ -235,6 +285,10 @@ public class DesignAndOrderTacosBrowserTest {
 
   private String homePageUrl() {
     return "http://localhost:" + port + "/";
+  }
+
+  private String cartPageUrl() {
+    return homePageUrl() + "cart";
   }
 
   private String orderDetailsPageUrl() {

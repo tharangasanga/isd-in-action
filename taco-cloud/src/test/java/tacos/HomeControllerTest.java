@@ -9,31 +9,41 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import tacos.data.IngredientRepository;
 import tacos.data.OrderRepository;
+import tacos.data.UserRepository;
 
 @WebMvcTest
 public class HomeControllerTest {
 
   @Autowired
   private MockMvc mockMvc;
-  
+
   @MockitoBean
   private IngredientRepository ingredientRepository;
 
   @MockitoBean
   private OrderRepository orderRepository;
 
+  @MockitoBean
+  private UserRepository userRepository;
+
+  @MockitoBean
+  private PasswordEncoder passwordEncoder;
+
   @Test
+  @WithMockUser
   public void testHomePage() throws Exception {
     mockMvc.perform(get("/"))
       .andExpect(status().isOk())
       .andExpect(view().name("home"))
       .andExpect(content().string(
-          containsString("Welcome to...")));  
+          containsString("Welcome to...")));
   }
 
 }
