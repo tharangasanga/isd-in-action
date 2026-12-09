@@ -20,13 +20,10 @@ public class Ingredient {
   private String name;
   private Type type;
   private BigDecimal price;
-<<<<<<< HEAD
 
   public Ingredient(String id, String name, Type type) {
     this(id, name, type, BigDecimal.ZERO);
   }
-=======
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
 
   public enum Type {
     WRAP, PROTEIN, VEGGIES, CHEESE, SAUCE, DRINK
