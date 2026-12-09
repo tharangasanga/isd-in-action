@@ -32,10 +32,7 @@ public class TacoOrder implements Serializable {
   @GeneratedValue(strategy = GenerationType.AUTO)
   private Long id;
 
-  private Date placedAt = new Date();
-  
-  @ManyToOne
-  private User user;
+  private Date placedAt = new Date(); 
 
   @ManyToOne
   private User user;
