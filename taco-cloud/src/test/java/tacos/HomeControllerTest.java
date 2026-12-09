@@ -9,16 +9,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+<<<<<<< HEAD
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.test.context.support.WithMockUser;
+=======
+import org.springframework.context.annotation.Import;
+>>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import tacos.data.IngredientRepository;
 import tacos.data.OrderRepository;
 import tacos.data.UserRepository;
+<<<<<<< HEAD
+=======
+import tacos.security.SecurityConfig;
+import tacos.web.WebConfig;
+>>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
 
-@WebMvcTest
+@WebMvcTest(WebConfig.class)
+@Import(SecurityConfig.class)
 public class HomeControllerTest {
 
   @Autowired
@@ -33,9 +43,12 @@ public class HomeControllerTest {
   @MockitoBean
   private UserRepository userRepository;
 
+<<<<<<< HEAD
   @MockitoBean
   private PasswordEncoder passwordEncoder;
 
+=======
+>>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
   @Test
   @WithMockUser
   public void testHomePage() throws Exception {
