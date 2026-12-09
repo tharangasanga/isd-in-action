@@ -34,7 +34,6 @@ public class OrderController {
   public String orderForm(
       @AuthenticationPrincipal User user,
       @ModelAttribute TacoOrder order) {
-<<<<<<< HEAD
     if (user != null) {
       if (order.getDeliveryName() == null) {
         order.setDeliveryName(user.getFullname());
@@ -51,50 +50,22 @@ public class OrderController {
       if (order.getDeliveryZip() == null) {
         order.setDeliveryZip(user.getZip());
       }
-=======
-    if (order.getDeliveryName() == null) {
-      order.setDeliveryName(user.getFullname());
-    }
-    if (order.getDeliveryStreet() == null) {
-      order.setDeliveryStreet(user.getStreet());
-    }
-    if (order.getDeliveryCity() == null) {
-      order.setDeliveryCity(user.getCity());
-    }
-    if (order.getDeliveryState() == null) {
-      order.setDeliveryState(user.getState());
-    }
-    if (order.getDeliveryZip() == null) {
-      order.setDeliveryZip(user.getZip());
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
     }
     return "orderForm";
   }
 
-<<<<<<< HEAD
   @PostMapping
   public String processOrder(
       @Valid TacoOrder order, Errors errors,
       SessionStatus sessionStatus,
       @AuthenticationPrincipal User user) {
-=======
-@PostMapping
-  public String processOrder(@Valid TacoOrder order, Errors errors,
-      SessionStatus sessionStatus,
-      @AuthenticationPrincipal User user) {
-      
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
     if (errors.hasErrors()) {
       return "orderForm";
     }
 
     order.setUser(user);
     orderRepo.save(order);
-<<<<<<< HEAD
     
-=======
-
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
     log.debug("Order submitted: {}", order);
     sessionStatus.setComplete();
 

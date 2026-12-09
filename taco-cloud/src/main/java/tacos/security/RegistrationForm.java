@@ -1,10 +1,6 @@
 package tacos.security;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
-<<<<<<< HEAD
-
-=======
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
 import lombok.Data;
 import tacos.User;
 
@@ -31,8 +27,4 @@ public class RegistrationForm {
         zip,
         phone);
   }
-<<<<<<< HEAD
-
-=======
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
 }

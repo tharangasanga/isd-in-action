@@ -58,12 +58,9 @@ public class DesignTacoControllerTest {
   @MockitoBean
   private UserRepository userRepository;
 
-<<<<<<< HEAD
   @MockitoBean
   private PasswordEncoder passwordEncoder;
 
-=======
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
   @BeforeEach
   public void setup() {
     ingredients = Arrays.asList(
@@ -82,17 +79,10 @@ public class DesignTacoControllerTest {
     when(ingredientRepository.findAll())
         .thenReturn(ingredients);
 
-<<<<<<< HEAD
     when(ingredientRepository.findById("FLTO")).thenReturn(Optional.of(new Ingredient("FLTO", "Flour Tortilla", Type.WRAP)));
     when(ingredientRepository.findById("GRBF")).thenReturn(Optional.of(new Ingredient("GRBF", "Ground Beef", Type.PROTEIN)));
     when(ingredientRepository.findById("CHED")).thenReturn(Optional.of(new Ingredient("CHED", "Cheddar", Type.CHEESE)));
 
-=======
-    when(ingredientRepository.findById("FLTO")).thenReturn(Optional.of(new Ingredient("FLTO", "Flour Tortilla", Type.WRAP, BigDecimal.valueOf(0.50))));
-    when(ingredientRepository.findById("GRBF")).thenReturn(Optional.of(new Ingredient("GRBF", "Ground Beef", Type.PROTEIN, BigDecimal.valueOf(1.50))));
-    when(ingredientRepository.findById("CHED")).thenReturn(Optional.of(new Ingredient("CHED", "Cheddar", Type.CHEESE, BigDecimal.valueOf(0.75))));
-    
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
     design = new Taco();
     design.setName("Test Taco");
 
@@ -123,11 +113,7 @@ public class DesignTacoControllerTest {
   @WithMockUser
   public void processTaco() throws Exception {
     mockMvc.perform(post("/design")
-<<<<<<< HEAD
         .with(csrf())
-=======
-        .with(user("testuser").roles("USER"))
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
         .content("name=Test+Taco&ingredients=FLTO,GRBF,CHED")
         .with(csrf())
         .contentType(MediaType.APPLICATION_FORM_URLENCODED))

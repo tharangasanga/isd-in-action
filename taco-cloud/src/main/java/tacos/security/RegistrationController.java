@@ -30,8 +30,4 @@ public class RegistrationController {
     userRepo.save(form.toUser(passwordEncoder));
     return "redirect:/login";
   }
-<<<<<<< HEAD
-
-=======
->>>>>>> 94e30ba0403af0ee104f951c7bfd8731a85ee655
 }
