@@ -57,5 +57,11 @@ public class TacoController {
   }
   */
 
+  /*@DeleteMapping("/{orderId}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void deleteOrder(@PathVariable("orderId") Long orderId) {
+    try {
+      repo.deleteById(orderId);
+    } catch (EmptyResultDataAccessException e) {} */
 
 }
