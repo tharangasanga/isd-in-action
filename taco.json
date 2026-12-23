@@ -1,0 +1,7 @@
+{
+  "name": "Curl Taco",
+  "ingredients": [
+    {"id": "FLT0", "name": "Flour Tortilla", "type": "WRAP"},
+    {"id": "CHED", "name": "Cheddar", "type": "CHEESE"}
+  ]
+}
